@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ระบบตามหาพี่รหัส</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- เปลี่ยนฟอนต์เป็น Anuphan (อนุบาล) สวย ทันสมัย อ่านง่ายบนมือถือ -->
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- เปลี่ยนมาใช้ html-to-image แทน html2canvas เพื่อแก้ปัญหาตัวอักษรและอิโมจิตกบรรทัดตอนเซฟรูป 100% -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
   <style>
-    /* ปรับโทนสีหลักเป็น น้ำเงินคราม - ม่วง (Indigo & Violet) */
     body { 
-      font-family: 'Prompt', sans-serif; 
+      font-family: 'Anuphan', sans-serif; 
       background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 45%, #ede9fe 100%); 
       min-height: 100vh; 
     }
@@ -25,19 +26,11 @@
       to { opacity: 1; transform: translateY(0); } 
     }
     .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
-
-    /* แก้บั๊ก html2canvas คำนวณบรรทัดภาษาไทยและอิโมจิเพี้ยนตอนเซฟรูป */
-    .capture-fix-center {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      line-height: 1.4 !important;
-    }
   </style>
 </head>
 <body class="text-slate-800 antialiased flex flex-col justify-between">
 
-  <!-- Navbar: ปรับให้โปร่ง สบายตา ไม่เบียดกันบนมือถือ -->
+  <!-- Navbar -->
   <header class="w-full py-3.5 px-4 sm:px-6 max-w-3xl mx-auto">
     <div class="flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 cursor-pointer min-w-0" onclick="resetSearch()">
@@ -70,7 +63,6 @@
 
         <form onsubmit="handleSearch(event)" class="space-y-4">
           <div>
-            <!-- ปรับขนาด Placeholder ให้พอดีหน้าจอมือถือ ไม่ล้นกรอบ -->
             <input type="text" id="input-student-id" inputmode="numeric" placeholder="กรอกรหัสนักศึกษา เช่น 6910210001" required
               class="w-full px-3 py-3.5 rounded-2xl border border-slate-200 bg-white text-center text-base sm:text-lg font-semibold text-slate-800 tracking-wide placeholder:text-xs sm:placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition shadow-sm" />
           </div>
@@ -100,7 +92,7 @@
     <!-- 2. หน้าแสดงผลคำใบ้ & เฉลย -->
     <section id="view-dashboard" class="hidden w-full max-w-2xl space-y-5 animate-fade-in">
       
-      <!-- ข้อมูลนักศึกษา: ปรับขนาดฟอนต์ให้ชื่อ-สกุลยาวๆ ไม่ดันอิโมจิตกบรรทัด -->
+      <!-- ข้อมูลนักศึกษา -->
       <div class="glass-card rounded-3xl p-5 sm:p-6 shadow-md shadow-indigo-100/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
         <div class="min-w-0">
           <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold mb-1.5">
@@ -131,14 +123,14 @@
         <!-- การ์ดข้อมูลพี่รหัสที่เปิดแล้ว -->
         <div id="mentor-card" class="hidden space-y-4">
           
-          <!-- ตัวการ์ดที่จะถูกบันทึกเป็นรูปภาพ (รวมช่องทางติดต่อไว้ในการ์ดเลย) -->
+          <!-- ตัวการ์ดที่จะถูกบันทึกเป็นรูปภาพ -->
           <div id="mentor-card-capture" class="rounded-3xl p-6 sm:p-8 shadow-xl border border-indigo-200/90 bg-gradient-to-br from-slate-900 via-indigo-950 to-violet-950 text-white relative overflow-hidden">
             
             <!-- ลวดลายตกแต่งพื้นหลังธีมคณิตศาสตร์ -->
             <div class="absolute -right-6 -bottom-8 text-white/[0.04] text-9xl font-serif select-none pointer-events-none">∫π</div>
             <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-sky-400 via-indigo-400 to-violet-400"></div>
 
-            <!-- แถวบนสุด: ป้าย Official Mentor อยู่บนขวาแบบมินิมอล -->
+            <!-- แถวบนสุด: ป้าย Official Mentor อยู่บนขวา -->
             <div class="flex items-center justify-between mb-4">
               <span class="text-[11px] font-medium text-indigo-300 tracking-wide">Math Bonding Day 2026</span>
               <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-indigo-200 text-[10px] font-semibold uppercase tracking-wider">
@@ -148,11 +140,8 @@
             
             <!-- ส่วนกลาง: อิโมจิ + ชื่อจริงเด่น + ชื่อเล่น + ป้ายชั้นปีและรหัส -->
             <div class="text-center mb-5">
-              <!-- กล่องอิโมจิ (ใช้ตารางจัดกึ่งกลางแก้บั๊ก html2canvas อิโมจิตกขอบ) -->
-              <div style="width: 76px; height: 76px; margin: 0 auto 14px auto; border-radius: 9999px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); display: table;">
-                <div style="display: table-cell; vertical-align: middle; text-align: center; font-size: 36px; line-height: 1;">
-                  🎓
-                </div>
+              <div class="w-20 h-20 mx-auto mb-3.5 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-4xl shadow-inner">
+                🎓
               </div>
 
               <!-- ชื่อจริงเด่นที่สุด -->
@@ -161,19 +150,19 @@
               <!-- ชื่อเล่นรองลงมา -->
               <p class="text-base sm:text-lg font-medium text-sky-300 mt-0.5" id="m-nickname"></p>
 
-              <!-- ป้ายชั้นปี + รหัสนักศึกษาพี่รหัส (ฟีลเดียวกับป้ายรหัสน้อง) -->
+              <!-- ป้ายชั้นปี + รหัสนักศึกษาพี่รหัส -->
               <div class="mt-3">
                 <span id="m-year-badge" class="inline-block px-3.5 py-1 rounded-full bg-indigo-500/30 border border-indigo-400/40 text-indigo-100 text-xs font-semibold"></span>
               </div>
             </div>
 
-            <!-- กล่องข้อความจากพี่ถึงน้อง (แก้การจัดกึ่งกลางให้แคปภาพไม่ตกขอบ) -->
+            <!-- กล่องข้อความจากพี่ถึงน้อง -->
             <div id="m-message-box" class="bg-white/10 border border-white/15 rounded-2xl p-4 mb-5 text-center">
               <p class="text-[11px] font-semibold text-indigo-300 mb-1.5 tracking-wide">💌 ข้อความจากพี่ถึงน้อง</p>
-              <p class="text-sm text-white/95 italic leading-relaxed" style="margin: 0;">"<span id="m-message"></span>"</p>
+              <p class="text-sm text-white/95 italic leading-relaxed">"<span id="m-message"></span>"</p>
             </div>
 
-            <!-- ช่องทางการติดต่อพี่รหัส (ย้ายมาอยู่ในการ์ด + ปรับคอลัมน์อัตโนมัติตามจำนวนช่องทาง) -->
+            <!-- ช่องทางการติดต่อพี่รหัส -->
             <div id="m-contacts-wrapper" class="mb-4">
               <p class="text-[10px] font-semibold text-indigo-300/80 uppercase tracking-wider text-center mb-2.5">ช่องทางการติดต่อพี่รหัส</p>
               <div id="m-contacts" class="grid gap-2.5"></div>
@@ -423,7 +412,7 @@
         document.getElementById('m-fullname').textContent = fullName || formattedNick;
         document.getElementById('m-nickname').textContent = (fullName && formattedNick) ? `(${formattedNick})` : "";
 
-        // 2. ชั้นปี + รหัสนักศึกษาพี่รหัส (เช่น ชั้นปีที่ 2 : รหัส 6810210001)
+        // 2. ชั้นปี + รหัสนักศึกษาพี่รหัส
         const yearText = String(data.mentor.year || "").trim();
         const mentorIdText = String(data.mentor.mentorId || data.mentor.studentId || "").trim();
         let yearBadgeFull = yearText;
@@ -448,7 +437,7 @@
           document.getElementById('m-message-box').classList.add('hidden');
         }
 
-        // 4. ช่องทางการติดต่อพี่รหัส (อยู่ในตัวการ์ด + ปรับคอลัมน์อัตโนมัติ)
+        // 4. ช่องทางการติดต่อพี่รหัส
         const contactsDiv = document.getElementById('m-contacts');
         contactsDiv.innerHTML = "";
         
@@ -505,16 +494,12 @@
 
         document.getElementById('m-contacts-wrapper').classList.toggle('hidden', contacts.length === 0);
 
-        // ปรับ Layout Grid อัตโนมัติตามจำนวนช่องทาง (1, 2, หรือ 3 ช่องทาง)
         contactsDiv.className = "grid gap-2.5";
         if (contacts.length === 1) {
-          // มี 1 ช่องทาง: ขยายเต็มความกว้างแบบพอดีตา ไม่โล่ง
           contactsDiv.classList.add("grid-cols-1", "max-w-xs", "mx-auto", "w-full");
         } else if (contacts.length === 2) {
-          // มี 2 ช่องทาง: แบ่งครึ่งซ้าย-ขวาสมดุลกัน
           contactsDiv.classList.add("grid-cols-1", "sm:grid-cols-2");
         } else {
-          // มี 3 ช่องทาง: บนมือถือเรียงแนวตั้งอ่านง่าย บนจอใหญ่เรียง 3 คอลัมน์
           contactsDiv.classList.add("grid-cols-1", "sm:grid-cols-3");
         }
 
@@ -572,8 +557,8 @@
       confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
     }
 
-    // ฟังก์ชันบันทึกรูปภาพการ์ดพี่รหัส (แก้บั๊กตำแหน่งแนวตั้งบน iOS/Android/MacBook)
-    function downloadMentorCard() {
+    // ฟังก์ชันบันทึกรูปภาพด้วย html-to-image (ตรงปก 100% ไม่ตกบรรทัด)
+    async function downloadMentorCard() {
       const captureEl = document.getElementById('mentor-card-capture');
       const btn = document.getElementById('btn-download-card');
       const originalHtml = btn.innerHTML;
@@ -581,22 +566,21 @@
       btn.disabled = true;
       btn.innerHTML = `<span>⏳ กำลังสร้างรูปภาพ...</span>`;
 
-      html2canvas(captureEl, {
-        scale: 3,
-        backgroundColor: "#0f172a",
-        useCORS: true,
-        logging: false,
-        onclone: (clonedDoc) => {
-          // บังคับรีเซ็ต line-height ใน DOM จำลองตอนแคปภาพ ป้องกันตัวหนังสือและอิโมจิไหลลงล่าง
-          const clonedCard = clonedDoc.getElementById('mentor-card-capture');
-          if (clonedCard) {
-            clonedCard.style.fontFamily = "'Prompt', sans-serif";
+      try {
+        // รอให้ฟอนต์ภาษาไทยโหลดเสร็จสมบูรณ์ก่อนสร้างรูป
+        await document.fonts.ready;
+
+        const dataUrl = await htmlToImage.toPng(captureEl, {
+          pixelRatio: 3, // ความคมชัดระดับ Retina
+          backgroundColor: '#0f172a',
+          style: {
+            borderRadius: '24px'
           }
-        }
-      }).then(canvas => {
+        });
+
         const link = document.createElement('a');
         link.download = `SaiRahat-MathBonding2026-${currentStudentId}.png`;
-        link.href = canvas.toDataURL('image/png');
+        link.href = dataUrl;
         link.click();
 
         showToast("บันทึกรูปการ์ดพี่รหัสลงเครื่องเรียบร้อยแล้ว! 🎉");
@@ -605,11 +589,11 @@
           btn.disabled = false;
           btn.innerHTML = originalHtml;
         }, 2500);
-      }).catch(() => {
+      } catch (err) {
         showToast("ไม่สามารถบันทึกรูปอัตโนมัติได้ กรุณาแคปหน้าจอแทนนะครับ");
         btn.disabled = false;
         btn.innerHTML = originalHtml;
-      });
+      }
     }
 
     function copyText(text, label) {

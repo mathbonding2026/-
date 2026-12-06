@@ -3,329 +3,556 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>วงล้อสุ่มสายรหัส</title>
+  <title>ระบบตามหาพี่รหัส</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- เพิ่มไลบรารีสำหรับบันทึกรูปภาพการ์ด -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-    body {
-      margin: 0;
-      background: #f4f6fb;
-      color: #1f2937;
-      display: flex;
-      justify-content: center;
-      padding: 24px 16px;
-    }
-    .container {
-      width: 100%;
-      max-width: 860px;
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.06);
-    }
-    h1 { margin: 0 0 6px; font-size: 24px; }
-    .subtitle { margin: 0 0 20px; color: #6b7280; font-size: 14px; }
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-      align-items: start;
-    }
-    @media (max-width: 720px) {
-      .grid { grid-template-columns: 1fr; }
-    }
-    .card {
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      padding: 18px;
-    }
-    .form-group { margin-bottom: 14px; }
-    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
-    input {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 15px;
-    }
-    button {
-      width: 100%;
-      padding: 12px 16px;
-      font-size: 16px;
-      font-weight: 700;
-      color: #fff;
-      background: #2563eb;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-    }
-    button:hover:not(:disabled) { background: #1d4ed8; }
-    button:disabled { background: #9ca3af; cursor: not-allowed; }
-    .wheel-wrap {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .pointer {
-      width: 0;
-      height: 0;
-      border-left: 14px solid transparent;
-      border-right: 14px solid transparent;
-      border-top: 26px solid #dc2626;
-      margin-bottom: -8px;
-      z-index: 2;
-    }
-    canvas { max-width: 100%; height: auto; }
-    .remaining-box { margin-top: 16px; }
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .chip {
-      background: #eff6ff;
-      color: #1e40af;
-      border: 1px solid #bfdbfe;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 13px;
-    }
-    .status-msg {
-      margin-top: 14px;
-      padding: 12px;
-      border-radius: 10px;
-      font-size: 14px;
-      display: none;
-    }
-    .status-msg.success { display: block; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
-    .status-msg.error { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
-    .meta { font-size: 13px; color: #4b5563; margin-bottom: 10px; }
+    body { font-family: 'Prompt', sans-serif; background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 50%, #fce7f3 100%); min-height: 100vh; }
+    .glass-card { background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.6); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
   </style>
 </head>
-<body>
-  <div class="container">
-    <h1>วงล้อสุ่มสายรหัส</h1>
-    <p class="subtitle">กรอกรหัสนักศึกษาและชื่อก่อนหมุน • หมุนได้คนละ 1 ครั้ง • ช้อยหมดแล้วรีเซ็ตอัตโนมัติ</p>
+<body class="text-slate-800 antialiased flex flex-col justify-between">
 
-    <div class="grid">
-      <div class="card">
-        <div class="meta" id="roundInfo">กำลังโหลดข้อมูล...</div>
-
-        <div class="form-group">
-          <label for="userId">รหัสประจำตัวนักศึกษา</label>
-          <input type="text" id="userId" placeholder="เช่น 6810210001" autocomplete="off" />
-        </div>
-
-        <div class="form-group">
-          <label for="userName">ชื่อ-นามสกุล</label>
-          <input type="text" id="userName" placeholder="เช่น สมชาย ใจดี" autocomplete="off" />
-        </div>
-
-        <button id="spinBtn" disabled>หมุนวงล้อ</button>
-
-        <div id="statusBox" class="status-msg"></div>
-
-        <div class="remaining-box">
-          <strong>ช้อยที่เหลืออยู่ (<span id="remCount">0</span>):</strong>
-          <div class="chips" id="remChips"></div>
-        </div>
-      </div>
-
-      <div class="card wheel-wrap">
-        <div class="pointer"></div>
-        <canvas id="wheelCanvas" width="340" height="340"></canvas>
+  <!-- Navbar -->
+  <header class="w-full py-4 px-6 flex justify-between items-center max-w-4xl mx-auto">
+    <div class="flex items-center gap-2.5 cursor-pointer" onclick="resetSearch()">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-violet-600 to-fuchsia-500 flex items-center justify-center text-white font-bold text-xl shadow-md">✨</div>
+      <div>
+        <h1 class="font-bold text-lg text-slate-900 leading-tight">Math Bonding Day 2026</h1>
+        <p class="text-xs text-slate-500">ภารกิจตามหาพี่รหัส • หลักสูตรคณิตศาสตร์ • คณะวิทยาศาสตร์</p>
       </div>
     </div>
-  </div>
+    <button id="btn-back" onclick="resetSearch()" class="hidden text-sm font-medium text-violet-600 hover:text-violet-800 bg-white/80 px-3.5 py-1.5 rounded-full shadow-sm border border-violet-100 transition">
+      ← เปลี่ยนรหัสนักศึกษา
+    </button>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-grow flex items-center justify-center px-4 py-6">
+    
+    <!-- 1. หน้าแรก -->
+    <section id="view-search" class="w-full max-w-md space-y-5 animate-fade-in">
+      
+      <!-- บล็อกที่ 1: ฟอร์มกรอกรหัสนักศึกษา -->
+      <div class="glass-card rounded-3xl p-7 sm:p-8 shadow-xl text-center">
+        <div class="w-16 h-16 bg-violet-100 text-violet-600 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl shadow-inner">🕵️‍♂️</div>
+        <h2 class="text-2xl font-bold text-slate-900 mb-2">ใครกันนะ... คือพี่รหัสของคุณ?</h2>
+        <p class="text-sm text-slate-500 mb-6">กรอกรหัสนักศึกษาเพื่อตรวจสอบคำใบ้ประจำรอบ<br>แล้วเตรียมพบตัวจริงในวันเฉลย!</p>
+
+        <form onsubmit="handleSearch(event)" class="space-y-4">
+          <div>
+            <input type="text" id="input-student-id" inputmode="numeric" placeholder="กรอกรหัสนักศึกษา เช่น 6910210001" required
+              class="w-full px-4 py-3.5 rounded-2xl border border-slate-200 bg-white text-center text-lg font-medium tracking-wider focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition shadow-sm" />
+          </div>
+          <button type="submit" id="btn-submit"
+            class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 text-white font-semibold shadow-lg shadow-indigo-200 transition transform active:scale-[0.98] flex items-center justify-center gap-2">
+            <span>เปิดดูคำใบ้ของฉัน →</span>
+          </button>
+        </form>
+
+        <div id="error-box" class="hidden mt-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 text-sm"></div>
+      </div>
+
+      <!-- บล็อกที่ 2: กำหนดการปล่อยคำใบ้และวันเฉลยสายรหัส -->
+      <div class="glass-card rounded-3xl p-6 sm:p-7 shadow-lg text-left">
+        <div class="flex items-center justify-between mb-3.5">
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+            <span>📅</span> กำหนดการปล่อยคำใบ้และวันเฉลย
+          </h3>
+        </div>
+        <div id="home-schedule-list" class="space-y-2 text-xs">
+          <div class="text-center py-3 text-slate-400">กำลังโหลดกำหนดการ...</div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 2. หน้าแสดงผลคำใบ้ & เฉลย -->
+    <section id="view-dashboard" class="hidden w-full max-w-2xl space-y-6 animate-fade-in">
+      
+      <!-- ข้อมูลนักศึกษา -->
+      <div class="glass-card rounded-3xl p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-violet-100 text-violet-700 text-xs font-semibold mb-1">รหัสนักศึกษา : <span id="disp-id"></span></span>
+          <h2 class="text-2xl font-bold text-slate-900">สวัสดี, <span id="disp-name" class="text-violet-600"></span> 👋</h2>
+        </div>
+        <div class="text-left sm:text-right bg-slate-50/80 px-4 py-2.5 rounded-2xl border border-slate-100">
+          <p class="text-xs text-slate-400">สถานะปัจจุบัน</p>
+          <p id="disp-status" class="text-sm font-semibold text-emerald-600"></p>
+        </div>
+      </div>
+
+      <!-- ส่วนเฉลยพี่รหัส (จะแสดงเมื่อถึงเวลาเฉลย) -->
+      <div id="reveal-section" class="hidden">
+        <!-- ปุ่มกดเปิดการ์ดเฉลย -->
+        <div id="reveal-cover" class="glass-card rounded-3xl p-8 text-center shadow-xl border-2 border-fuchsia-300 bg-gradient-to-b from-white to-fuchsia-50">
+          <div class="text-5xl mb-3 animate-bounce">🎉</div>
+          <h3 class="text-2xl font-bold text-slate-900 mb-2">ถึงเวลาเฉลยพี่รหัสแล้ว!</h3>
+          <p class="text-sm text-slate-600 mb-6">คำใบ้ทั้งหมดครบถ้วนแล้ว กดปุ่มด้านล่างเพื่อเปิดเผยโฉมหน้าพี่รหัสของคุณ</p>
+          <button onclick="openMentorCard()" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-violet-600 text-white font-bold text-lg shadow-xl shadow-fuchsia-200 hover:scale-105 transition transform">
+            ✨ กดเพื่อเปิดการ์ดพี่รหัส ✨
+          </button>
+        </div>
+
+        <!-- กล่องรวมการ์ดข้อมูลพี่รหัสที่เปิดแล้ว -->
+        <div id="mentor-card" class="hidden space-y-4">
+          
+          <!-- ส่วนที่จะถูกบันทึกเป็นรูปภาพ (ไม่รวมปุ่มกด) -->
+          <div id="mentor-card-capture" class="rounded-3xl p-8 shadow-xl border-2 border-violet-300 bg-gradient-to-br from-white via-violet-50/40 to-fuchsia-50/60 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-2.5 bg-gradient-to-r from-violet-500 via-fuchsia-500 to-amber-400"></div>
+            
+            <div class="text-center mb-5">
+              <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-xs font-bold uppercase tracking-wider">Official Mentor</span>
+              <div class="w-20 h-20 mx-auto mt-4 mb-2 rounded-full bg-gradient-to-tr from-violet-100 to-fuchsia-100 border-2 border-violet-200 flex items-center justify-center text-4xl shadow-inner">
+                🎓
+              </div>
+              <h3 class="text-3xl font-bold text-slate-900 mt-1" id="m-nickname"></h3>
+              <p class="text-slate-600 font-medium" id="m-fullname"></p>
+              <p class="text-xs text-violet-600 font-semibold mt-1" id="m-year"></p>
+            </div>
+
+            <div id="m-message-box" class="bg-white/90 border border-violet-100 rounded-2xl p-4 mb-5 text-center italic text-slate-700 text-sm shadow-sm">
+              "<span id="m-message"></span>"
+            </div>
+
+            <!-- ลายน้ำกิจกรรมด้านล่างการ์ด (สวยเวลาลง IG Story) -->
+            <div class="text-center pt-3 border-t border-dashed border-violet-200/80">
+              <p class="text-[11px] font-semibold text-violet-500">✨ Math Bonding Day 2026 • คณะวิทยาศาสตร์ ✨</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">สายรหัสของ <span id="card-student-name" class="font-medium text-slate-500"></span></p>
+            </div>
+          </div>
+
+          <!-- ปุ่มบันทึกการ์ดลงเครื่อง -->
+          <div class="text-center">
+            <button id="btn-download-card" onclick="downloadMentorCard()" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-lg shadow-emerald-200/80 transition transform active:scale-[0.98] inline-flex items-center justify-center gap-2">
+              <span>📸 บันทึกการ์ดลงเครื่อง (แชร์ลง Story)</span>
+            </button>
+          </div>
+
+          <!-- ช่องทางการติดต่อพี่รหัส (กดลิงก์ได้ทันที + คัดลอก) -->
+          <div id="m-contacts-wrapper" class="glass-card rounded-3xl p-6 shadow-md space-y-3">
+            <p class="text-xs font-bold text-slate-500 uppercase tracking-wider text-center">ช่องทางการติดต่อพี่รหัส</p>
+            <div id="m-contacts" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- กล่องนับถอยหลังวันเฉลย (แสดงตอนยังไม่ถึงวันเฉลย) -->
+      <div id="countdown-banner" class="hidden glass-card rounded-2xl p-4 border border-amber-200 bg-amber-50/70 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">⏳</span>
+          <div>
+            <p class="text-xs font-semibold text-amber-800">วันเปิดเผยตัวตนพี่รหัส</p>
+            <p id="reveal-date-text" class="text-xs text-amber-600"></p>
+          </div>
+        </div>
+        <div id="reveal-countdown" class="text-sm font-bold text-amber-700 bg-white px-3 py-1.5 rounded-xl shadow-sm shrink-0"></div>
+      </div>
+
+      <!-- รายการคำใบ้ 4 ครั้ง -->
+      <div class="space-y-3">
+        <h3 class="text-base font-bold text-slate-800 px-1">เบาะแสและคำใบ้ทั้งหมด (4 รอบ)</h3>
+        <div id="hints-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- สมุดจดบันทึกเดาชื่อพี่รหัส (เก็บในเครื่องน้อง) -->
+      <div class="glass-card rounded-3xl p-6 shadow-sm">
+        <label class="block text-sm font-bold text-slate-800 mb-1">📝 บันทึกช่วยจำ (พี่รหัสที่น่าสงสัย)</label>
+        <p class="text-xs text-slate-400 mb-3">ข้อมูลนี้จะถูกบันทึกไว้ในมือถือ/เบราว์เซอร์ของคุณเท่านั้น</p>
+        <textarea id="student-note" rows="2" oninput="saveNote()" placeholder="พิมพ์ชื่อรุ่นพี่ที่สงสัย หรือวิเคราะห์คำใบ้ไว้ตรงนี้..."
+          class="w-full p-3 rounded-xl border border-slate-200 bg-white/90 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400"></textarea>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50 text-center max-w-[90vw]"></div>
+
+  <footer class="text-center py-4 text-xs text-slate-400">
+    ระบบสายรหัสออนไลน์ • ข้อมูลเชื่อมต่ออย่างปลอดภัย
+  </footer>
 
   <script>
-    // นำ URL ของ Google Apps Script Web App มาใส่ตรงนี้
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwyAnwwW-atQs8sMD_n_HpAPEducKHgKJeCOVgrz18VrHKUBKjg5144atHCH7h4Yb4C/exec';
+    const API_URL = "https://script.google.com/macros/s/AKfycbyvjUAp-JoAIktleKcIm5IUxZPZ9pebyuwxmK0k8nYyDGZ837DTd3lBjkrTeuvaTPIf/exec";
 
-    const colors = ['#5dade2', '#82e0aa', '#f7dc6f', '#af7ac5'];
-    let remainingChoices = [];
-    let currentAngle = 0;
-    let isSpinning = false;
+    let currentStudentId = "";
+    let countdownInterval = null;
+    let toastTimeout = null;
 
-    const userIdEl = document.getElementById('userId');
-    const userNameEl = document.getElementById('userName');
-    const spinBtn = document.getElementById('spinBtn');
-    const statusBox = document.getElementById('statusBox');
-    const roundInfo = document.getElementById('roundInfo');
-    const remCount = document.getElementById('remCount');
-    const remChips = document.getElementById('remChips');
-    const canvas = document.getElementById('wheelCanvas');
-    const ctx = canvas.getContext('2d');
+    // ดึงข้อมูลกำหนดการจากชีต Config มาแสดงที่หน้าแรก
+    async function renderHomeSchedule() {
+      const listEl = document.getElementById('home-schedule-list');
+      if (!listEl) return;
 
-    function showMessage(type, text) {
-      statusBox.className = 'status-msg ' + type;
-      statusBox.textContent = text;
-    }
+      try {
+        const response = await fetch(`${API_URL}?action=schedule`);
+        const data = await response.json();
 
-    function renderRemaining(choices, round) {
-      remainingChoices = choices || [];
-      roundInfo.textContent = `รอบปัจจุบัน: รอบที่ ${round || 1} • เหลือช้อยอีก ${remainingChoices.length} รายการ`;
-      remCount.textContent = remainingChoices.length;
-      remChips.innerHTML = '';
+        if (data.status !== "success") throw new Error("Load failed");
 
-      if (remainingChoices.length === 0) {
-        const span = document.createElement('span');
-        span.className = 'chip';
-        span.textContent = 'กำลังรีเซ็ตรหัส...';
-        remChips.appendChild(span);
-      } else {
-        remainingChoices.forEach(item => {
-          const span = document.createElement('span');
-          span.className = 'chip';
-          span.textContent = item;
-          remChips.appendChild(span);
+        listEl.innerHTML = "";
+        const now = data.serverTime || Date.now();
+
+        data.hints.forEach(item => {
+          const targetTime = Number(item.unlockTime);
+          const isUnlocked = now >= targetTime;
+          const row = document.createElement('div');
+          row.className = "flex items-center justify-between px-3 py-2.5 rounded-xl bg-white/80 border border-slate-100";
+          row.innerHTML = `
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full ${isUnlocked ? 'bg-emerald-500' : 'bg-slate-300'}"></span>
+              <span class="font-medium text-slate-700">${item.title}</span>
+              ${isUnlocked ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">เปิดแล้ว</span>' : ''}
+            </div>
+            <span class="text-slate-500">${formatThaiDate(targetTime)}</span>
+          `;
+          listEl.appendChild(row);
         });
-      }
 
-      drawWheel(remainingChoices, currentAngle);
+        const revealTime = Number(data.revealTime);
+        const isRevealed = now >= revealTime;
+        const revealRow = document.createElement('div');
+        revealRow.className = "flex items-center justify-between p-3 rounded-xl bg-gradient-to-r from-violet-50 to-fuchsia-50 border border-fuchsia-200/80";
+        revealRow.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full ${isRevealed ? 'bg-emerald-500' : 'bg-fuchsia-500 animate-pulse'}"></span>
+            <span class="font-bold text-fuchsia-800">วันเฉลยสายรหัส 🎉</span>
+          </div>
+          <div class="text-right">
+            <span class="font-semibold text-fuchsia-700">${formatThaiDate(revealTime)}</span>
+          </div>
+        `;
+        listEl.appendChild(revealRow);
+
+      } catch (err) {
+        listEl.innerHTML = `<div class="text-center py-2 text-rose-400">ไม่สามารถโหลดกำหนดการได้ (กรุณาอัปเดต Deploy ของ Apps Script)</div>`;
+      }
     }
 
-    function drawWheel(items, angle) {
-      const cx = canvas.width / 2;
-      const cy = canvas.height / 2;
-      const radius = Math.min(cx, cy) - 8;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    function formatThaiDate(timestamp) {
+      if (!timestamp) return "-";
+      const date = new Date(timestamp);
+      return date.toLocaleDateString('th-TH', {
+        day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      }) + " น.";
+    }
 
-      if (!items || items.length === 0) {
-        ctx.beginPath();
-        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-        ctx.fillStyle = '#e5e7eb';
-        ctx.fill();
-        return;
+    function getTimeRemainingText(targetTime, currentServerTime, clientFetchTime) {
+      const elapsed = Date.now() - clientFetchTime;
+      const now = currentServerTime + elapsed;
+      const diff = targetTime - now;
+
+      if (diff <= 0) return "ปลดล็อกแล้ว (รีเฟรชหน้าเพื่อดู)";
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / 1000 / 60) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      if (days > 0) return `อีก ${days} วัน ${hours} ชม.`;
+      return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    async function handleSearch(e) {
+      e.preventDefault();
+      const id = document.getElementById('input-student-id').value.trim();
+      if (!id) return;
+
+      const btn = document.getElementById('btn-submit');
+      const errorBox = document.getElementById('error-box');
+      errorBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.innerHTML = `<svg class="animate-spin h-5 w-5 text-white" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg> <span>กำลังตรวจสอบข้อมูล...</span>`;
+
+      try {
+        const response = await fetch(`${API_URL}?action=check&id=${encodeURIComponent(id)}`);
+        const data = await response.json();
+
+        if (data.status === "success") {
+          currentStudentId = data.studentId;
+          renderDashboard(data);
+        } else {
+          showError(data.message || "ไม่พบรหัสนักศึกษานี้ในระบบ");
+        }
+      } catch (err) {
+        showError("เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์ กรุณาลองใหม่อีกครั้ง");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>เปิดดูคำใบ้ของฉัน →</span>`;
+      }
+    }
+
+    function showError(msg) {
+      const errorBox = document.getElementById('error-box');
+      errorBox.textContent = msg;
+      errorBox.classList.remove('hidden');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => toast.classList.add('opacity-0'), 2800);
+    }
+
+    function renderDashboard(data) {
+      document.getElementById('view-search').classList.add('hidden');
+      document.getElementById('view-dashboard').classList.remove('hidden');
+      document.getElementById('btn-back').classList.remove('hidden');
+
+      document.getElementById('disp-id').textContent = data.studentId;
+      document.getElementById('disp-name').textContent = data.studentName || "น้องรหัส";
+      document.getElementById('card-student-name').textContent = data.studentName || data.studentId;
+
+      const unlockedCount = data.hints.filter(h => h.unlocked).length;
+      document.getElementById('disp-status').textContent = data.isRevealed
+        ? "เฉลยพี่รหัสแล้ว 🎉"
+        : `ปลดล็อกคำใบ้แล้ว ${unlockedCount}/4 รอบ`;
+
+      document.getElementById('student-note').value = localStorage.getItem(`note_${data.studentId}`) || "";
+
+      const container = document.getElementById('hints-container');
+      container.innerHTML = "";
+      const clientFetchTime = Date.now();
+
+      data.hints.forEach(h => {
+        const card = document.createElement('div');
+        if (h.unlocked) {
+          card.className = "glass-card rounded-2xl p-5 border border-violet-200 shadow-sm bg-white";
+          card.innerHTML = `
+            <div class="flex justify-between items-center mb-2">
+              <span class="hint-title px-2.5 py-0.5 rounded-lg bg-violet-100 text-violet-700 text-xs font-bold"></span>
+              <span class="text-xs text-emerald-600 font-medium">✓ ปลดล็อกแล้ว</span>
+            </div>
+            <p class="hint-body text-slate-800 font-medium text-base leading-relaxed mt-2 whitespace-pre-line"></p>
+          `;
+          card.querySelector('.hint-title').textContent = h.title;
+          card.querySelector('.hint-body').textContent = h.text || "-";
+        } else {
+          card.className = "rounded-2xl p-5 border border-slate-200/80 bg-slate-100/70 text-slate-400 flex flex-col justify-between";
+          card.innerHTML = `
+            <div class="flex justify-between items-center mb-2">
+              <span class="hint-title px-2.5 py-0.5 rounded-lg bg-slate-200 text-slate-500 text-xs font-bold"></span>
+              <span class="text-xs">🔒 ล็อกอยู่</span>
+            </div>
+            <div class="my-2 text-center py-2">
+              <p class="text-xs text-slate-500">เปิดให้ดูวันที่ ${formatThaiDate(h.unlockTime)}</p>
+              <p class="text-xs font-bold text-violet-500 mt-1 hint-timer" data-target="${h.unlockTime}"></p>
+            </div>
+          `;
+          card.querySelector('.hint-title').textContent = h.title;
+        }
+        container.appendChild(card);
+      });
+
+      const revealSection = document.getElementById('reveal-section');
+      const countdownBanner = document.getElementById('countdown-banner');
+
+      if (data.isRevealed && data.mentor) {
+        revealSection.classList.remove('hidden');
+        countdownBanner.classList.add('hidden');
+        document.getElementById('reveal-cover').classList.remove('hidden');
+        document.getElementById('mentor-card').classList.add('hidden');
+
+        const rawNick = String(data.mentor.nickname || "").trim();
+        document.getElementById('m-nickname').textContent = rawNick.startsWith("พี่") ? rawNick : `พี่${rawNick}`;
+        document.getElementById('m-fullname').textContent = data.mentor.name || "";
+        document.getElementById('m-year').textContent = data.mentor.year || "";
+
+        if (data.mentor.message) {
+          document.getElementById('m-message-box').classList.remove('hidden');
+          document.getElementById('m-message').textContent = data.mentor.message;
+        } else {
+          document.getElementById('m-message-box').classList.add('hidden');
+        }
+
+        // สร้างปุ่มโซเชียลแบบกดเปิดแอปได้ทันที
+        const contactsDiv = document.getElementById('m-contacts');
+        contactsDiv.innerHTML = "";
+        
+        const rawFb = String(data.mentor.facebook || "").trim();
+        const rawIg = String(data.mentor.instagram || "").trim();
+        const rawLine = String(data.mentor.line || "").trim();
+
+        const contacts = [];
+
+        // 1. Facebook: ถ้ากรอกเป็นลิงก์ให้เปิดลิงก์ ถ้ากรอกเป็นชื่อให้กดคัดลอก
+        if (rawFb) {
+          const isFbUrl = rawFb.startsWith("http://") || rawFb.startsWith("https://") || rawFb.includes("facebook.com");
+          const fbUrl = isFbUrl ? (rawFb.startsWith("http") ? rawFb : `https://${rawFb}`) : null;
+          contacts.push({
+            label: "Facebook",
+            display: isFbUrl ? "เปิดโปรไฟล์ Facebook" : rawFb,
+            url: fbUrl,
+            copyVal: rawFb,
+            actionText: fbUrl ? "แตะเพื่อเปิดลิงก์ ↗" : "แตะเพื่อคัดลอกชื่อ",
+            color: "bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
+          });
+        }
+
+        // 2. Instagram: แปลงเป็นลิงก์ https://instagram.com/username อัตโนมัติ
+        if (rawIg) {
+          let igUrl = "";
+          let igDisplay = rawIg;
+          if (rawIg.startsWith("http://") || rawIg.startsWith("https://") || rawIg.includes("instagram.com")) {
+            igUrl = rawIg.startsWith("http") ? rawIg : `https://${rawIg}`;
+            igDisplay = "เปิดโปรไฟล์ IG";
+          } else {
+            const cleanIg = rawIg.replace(/^@/, "");
+            igUrl = `https://instagram.com/${cleanIg}`;
+            igDisplay = `@${cleanIg}`;
+          }
+          contacts.push({
+            label: "Instagram",
+            display: igDisplay,
+            url: igUrl,
+            copyVal: rawIg,
+            actionText: "แตะเพื่อเปิด IG ↗",
+            color: "bg-pink-50 text-pink-700 border-pink-200 hover:bg-pink-100"
+          });
+        }
+
+        // 3. Line ID: กดคัดลอกไอดี
+        if (rawLine) {
+          contacts.push({
+            label: "Line ID",
+            display: rawLine,
+            url: null,
+            copyVal: rawLine,
+            actionText: "แตะเพื่อคัดลอก ID 📋",
+            color: "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+          });
+        }
+
+        document.getElementById('m-contacts-wrapper').classList.toggle('hidden', contacts.length === 0);
+
+        contacts.forEach(c => {
+          if (c.url) {
+            // สร้างเป็นแท็ก <a> สำหรับเปิดลิงก์ IG / Facebook
+            const linkBox = document.createElement('a');
+            linkBox.href = c.url;
+            linkBox.target = "_blank";
+            linkBox.rel = "noopener noreferrer";
+            linkBox.className = `block p-3.5 rounded-2xl border ${c.color} text-center transition shadow-sm`;
+            linkBox.innerHTML = `
+              <p class="text-[11px] font-bold uppercase opacity-75">${c.label}</p>
+              <p class="contact-val text-sm font-semibold truncate mt-0.5"></p>
+              <p class="text-[10px] mt-1 font-medium opacity-80">${c.actionText}</p>
+            `;
+            linkBox.querySelector('.contact-val').textContent = c.display;
+            contactsDiv.appendChild(linkBox);
+          } else {
+            // สร้างเป็นปุ่มกดคัดลอกสำหรับ Line ID หรือชื่อ Facebook
+            const copyBox = document.createElement('div');
+            copyBox.className = `cursor-pointer p-3.5 rounded-2xl border ${c.color} text-center transition shadow-sm`;
+            copyBox.innerHTML = `
+              <p class="text-[11px] font-bold uppercase opacity-75">${c.label}</p>
+              <p class="contact-val text-sm font-semibold truncate mt-0.5"></p>
+              <p class="text-[10px] mt-1 font-medium opacity-80">${c.actionText}</p>
+            `;
+            copyBox.querySelector('.contact-val').textContent = c.display;
+            copyBox.addEventListener('click', () => copyText(c.copyVal, c.label));
+            contactsDiv.appendChild(copyBox);
+          }
+        });
+
+      } else {
+        revealSection.classList.add('hidden');
+        countdownBanner.classList.remove('hidden');
+        document.getElementById('reveal-date-text').textContent = formatThaiDate(data.revealTime);
       }
 
-      const arc = (Math.PI * 2) / items.length;
-      items.forEach((label, idx) => {
-        const start = angle + idx * arc;
-        const end = start + arc;
+      if (countdownInterval) clearInterval(countdownInterval);
+      const updateTimers = () => {
+        document.querySelectorAll('.hint-timer').forEach(el => {
+          const target = Number(el.getAttribute('data-target'));
+          el.textContent = getTimeRemainingText(target, data.serverTime, clientFetchTime);
+        });
+        if (!data.isRevealed) {
+          document.getElementById('reveal-countdown').textContent = getTimeRemainingText(data.revealTime, data.serverTime, clientFetchTime);
+        }
+      };
+      updateTimers();
+      countdownInterval = setInterval(updateTimers, 1000);
+    }
 
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, radius, start, end);
-        ctx.closePath();
-        ctx.fillStyle = colors[idx % colors.length];
-        ctx.fill();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2;
-        ctx.stroke();
+    function openMentorCard() {
+      document.getElementById('reveal-cover').classList.add('hidden');
+      document.getElementById('mentor-card').classList.remove('hidden');
+      confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+    }
 
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(start + arc / 2);
-        ctx.textAlign = 'right';
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 14px sans-serif';
-        const text = label.length > 16 ? label.slice(0, 15) + '…' : label;
-        ctx.fillText(text, radius - 14, 5);
-        ctx.restore();
+    // ฟังก์ชันบันทึกรูปภาพการ์ดพี่รหัส
+    function downloadMentorCard() {
+      const captureEl = document.getElementById('mentor-card-capture');
+      const btn = document.getElementById('btn-download-card');
+      const originalHtml = btn.innerHTML;
+
+      btn.disabled = true;
+      btn.innerHTML = `<span>⏳ กำลังสร้างรูปภาพ...</span>`;
+
+      html2canvas(captureEl, {
+        scale: 3, // ความละเอียดสูง ภาพคมชัดเวลาเอาไปลง IG Story
+        backgroundColor: "#ffffff",
+        useCORS: true
+      }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = `SaiRahat-MathBonding2026-${currentStudentId}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+
+        showToast("บันทึกรูปการ์ดพี่รหัสลงเครื่องเรียบร้อยแล้ว! 🎉");
+        btn.innerHTML = `<span>✅ บันทึกรูปภาพเรียบร้อย</span>`;
+        setTimeout(() => {
+          btn.disabled = false;
+          btn.innerHTML = originalHtml;
+        }, 2500);
+      }).catch(() => {
+        showToast("ไม่สามารถบันทึกรูปอัตโนมัติได้ กรุณาแคปหน้าจอแทนนะครับ");
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
       });
     }
 
-    async function fetchStatus() {
-      try {
-        const res = await fetch(`${SCRIPT_URL}?action=status`);
-        const data = await res.json();
-        if (!data.ok) {
-          showMessage('error', data.message || 'ไม่สามารถโหลดสถานะได้');
-          return;
-        }
-        renderRemaining(data.remainingChoices, data.round);
-        spinBtn.disabled = false;
-      } catch (err) {
-        showMessage('error', 'เชื่อมต่อ Google Apps Script ไม่ได้ กรุณาตรวจสอบ URL');
+    function copyText(text, label) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(`คัดลอก ${label}: ${text} เรียบร้อยแล้ว!`);
+        });
+      } else {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+        showToast(`คัดลอก ${label}: ${text} เรียบร้อยแล้ว!`);
       }
     }
 
-    function animateWheelToChoice(choiceIndex, totalItems, onComplete) {
-      const arc = (Math.PI * 2) / totalItems;
-      // ตัวชี้ (pointer) อยู่ด้านบน (มุม 3*PI/2 หรือ -PI/2)
-      const pointerAngle = (Math.PI * 1.5);
-      const targetCenter = choiceIndex * arc + arc / 2;
-      const normalizedCurrent = ((currentAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-      let delta = ((pointerAngle - targetCenter - normalizedCurrent) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-      const extraSpins = Math.PI * 2 * 5;
-      const startAngle = currentAngle;
-      const endAngle = startAngle + extraSpins + delta;
-      const duration = 2800;
-      const startTime = performance.now();
-
-      function step(now) {
-        const elapsed = now - startTime;
-        const t = Math.min(elapsed / duration, 1);
-        const eased = 1 - Math.pow(1 - t, 3);
-        currentAngle = startAngle + (endAngle - startAngle) * eased;
-        drawWheel(remainingChoices, currentAngle);
-        if (t < 1) {
-          requestAnimationFrame(step);
-        } else {
-          currentAngle = endAngle % (Math.PI * 2);
-          onComplete();
-        }
-      }
-      requestAnimationFrame(step);
+    function saveNote() {
+      if (!currentStudentId) return;
+      const val = document.getElementById('student-note').value;
+      localStorage.setItem(`note_${currentStudentId}`, val);
     }
 
-    spinBtn.addEventListener('click', async () => {
-      if (isSpinning) return;
-      const userId = userIdEl.value.trim();
-      const userName = userNameEl.value.trim();
+    function resetSearch() {
+      if (countdownInterval) clearInterval(countdownInterval);
+      document.getElementById('view-dashboard').classList.add('hidden');
+      document.getElementById('btn-back').classList.add('hidden');
+      document.getElementById('view-search').classList.remove('hidden');
+      document.getElementById('input-student-id').value = "";
+      renderHomeSchedule();
+    }
 
-      if (!userId || !userName) {
-        showMessage('error', 'กรุณากรอกทั้ง "รหัสประจำตัวนักศึกษา" และ "ชื่อ-นามสกุล" ก่อนหมุนครับ');
-        return;
-      }
-
-      isSpinning = true;
-      spinBtn.disabled = true;
-      statusBox.className = 'status-msg';
-
-      try {
-        const res = await fetch(`${SCRIPT_URL}?action=spin`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ userId, userName })
-        });
-        const data = await res.json();
-
-        if (!data.ok) {
-          showMessage('error', data.message || 'ไม่สามารถสุ่มได้');
-          isSpinning = false;
-          spinBtn.disabled = false;
-          return;
-        }
-
-        const idxInCurrentWheel = remainingChoices.indexOf(data.wonChoice);
-        const targetIdx = idxInCurrentWheel >= 0 ? idxInCurrentWheel : 0;
-
-        animateWheelToChoice(targetIdx, Math.max(remainingChoices.length, 1), () => {
-          const resetText = data.resetHappened
-            ? ' (ช้อยครบทุกรายการแล้ว ระบบได้รีเซ็ตช้อยตั้งต้นสำหรับรอบถัดไปเรียบร้อยครับ)'
-            : '';
-          showMessage(
-            'success',
-            `ยินดีด้วยครับ! รหัส ${data.userId} (${data.userName}) ได้รหัส: "${data.wonChoice}"${resetText}`
-          );
-          renderRemaining(data.remainingChoices, data.round);
-          userIdEl.value = '';
-          userNameEl.value = '';
-          isSpinning = false;
-          spinBtn.disabled = false;
-        });
-      } catch (err) {
-        showMessage('error', 'เกิดข้อผิดพลาดระหว่างส่งข้อมูลการสุ่ม');
-        isSpinning = false;
-        spinBtn.disabled = false;
-      }
-    });
-
-    fetchStatus();
+    renderHomeSchedule();
   </script>
 </body>
 </html>

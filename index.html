@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- ป้องกัน iPhone / Safari มองตัวเลขยาวๆ เป็นเบอร์โทรศัพท์แล้วขีดเส้นใต้ -->
+  <meta name="format-detection" content="telephone=no, date=no, email=no, address=no" />
   <title>ระบบตามหาพี่รหัส</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -23,7 +25,7 @@
         linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 45%, #e0e7ff 100%);
     }
 
-    /* พื้นหลังหน้าสอง: คงโทนเดิม (น้ำเงิน-ม่วง + ไออุ่นเหลืองครีมจางๆ ด้านล่าง) */
+    /* พื้นหลังหน้าสอง: โทนน้ำเงิน-ม่วง + ไออุ่นเหลืองครีมจางๆ ด้านล่าง */
     body.bg-page-dashboard {
       background: 
         radial-gradient(circle at 90% 95%, rgba(254, 243, 199, 0.30) 0%, transparent 48%),
@@ -37,12 +39,28 @@
       border: 1px solid rgba(255, 255, 255, 0.75); 
     }
 
-    /* การ์ดกรอกรหัสหน้าแรก: คลีน สะอาดตา ไม่มีสัญลักษณ์รก */
+    /* การ์ดกรอกรหัสหน้าแรก: คลีน สะอาดตา */
     .search-card-hero {
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 252, 0.94) 100%);
       backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.9);
       box-shadow: 0 20px 40px -15px rgba(37, 99, 235, 0.12), 0 4px 16px -2px rgba(79, 70, 229, 0.06);
+    }
+
+    /* ป้องกันเส้นใต้ลิงก์อัตโนมัติบน iOS */
+    a[x-apple-data-detectors], .no-underline-ios {
+      color: inherit !important;
+      text-decoration: none !important;
+      font-size: inherit !important;
+      font-family: inherit !important;
+      font-weight: inherit !important;
+      line-height: inherit !important;
+    }
+
+    /* ป้องกันข้อความยาวมากๆ ล้นกรอบ */
+    .wrap-long-text {
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     @keyframes fadeIn { 
@@ -66,7 +84,6 @@
   <header class="w-full py-3.5 px-4 sm:px-6 max-w-3xl mx-auto">
     <div class="flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 cursor-pointer min-w-0" onclick="resetSearch()">
-        <!-- จัดกึ่งกลางสัญลักษณ์ ∑ ให้สมดุล ไม่ตกขอบล่าง -->
         <div class="w-10 h-10 shrink-0 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-600 flex items-center justify-center text-white font-bold text-xl leading-none pb-0.5 shadow-md shadow-blue-200/70">
           ∑
         </div>
@@ -88,9 +105,8 @@
     <!-- 1. หน้าแรก -->
     <section id="view-search" class="w-full max-w-md space-y-5 animate-fade-in">
       
-      <!-- บล็อกที่ 1: ฟอร์มกรอกรหัสนักศึกษา (คลีน สบายตา) -->
+      <!-- บล็อกที่ 1: ฟอร์มกรอกรหัสนักศึกษา -->
       <div class="search-card-hero rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
-        <!-- แถบสีไล่เฉดฟ้า-น้ำเงินด้านบนสุด -->
         <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-sky-400 via-blue-600 to-indigo-600"></div>
 
         <div class="w-16 h-16 bg-gradient-to-br from-sky-50 to-blue-100/80 text-blue-600 border border-blue-200/60 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl leading-none shadow-sm">
@@ -133,7 +149,7 @@
       <!-- ข้อมูลนักศึกษา -->
       <div class="glass-card rounded-3xl p-5 sm:p-6 shadow-md shadow-indigo-100/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
         <div class="min-w-0">
-          <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold mb-1.5">
+          <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold mb-1.5 no-underline-ios">
             รหัสนักศึกษา : <span id="disp-id"></span>
           </span>
           <h2 class="text-lg sm:text-xl font-bold text-slate-900 leading-snug break-words">
@@ -161,7 +177,7 @@
         <!-- การ์ดข้อมูลพี่รหัสที่เปิดแล้ว -->
         <div id="mentor-card" class="hidden space-y-4">
           
-          <!-- ตัวการ์ดที่จะถูกบันทึกเป็นรูปภาพ (ลบการบังคับขนาดออก เพื่อให้บันทึกเต็มใบไม่แหว่ง) -->
+          <!-- ตัวการ์ดที่จะถูกบันทึกเป็นรูปภาพ -->
           <div id="mentor-card-capture" class="w-full rounded-3xl p-6 sm:p-8 shadow-xl border border-indigo-200/90 bg-gradient-to-br from-slate-900 via-indigo-950 to-violet-950 text-white relative overflow-hidden">
             
             <!-- ลวดลายตกแต่งพื้นหลังธีมคณิตศาสตร์ -->
@@ -176,28 +192,28 @@
               </span>
             </div>
             
-            <!-- ส่วนกลาง: อิโมจิ + ชื่อจริงเด่น + ชื่อเล่น + ป้ายชั้นปีและรหัส -->
+            <!-- ส่วนกลาง: อิโมจิ + ชื่อจริงเด่น + ชื่อเล่น + ป้ายชั้นปี -->
             <div class="text-center mb-5">
               <div class="w-20 h-20 mx-auto mb-3.5 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-4xl leading-none shadow-inner">
                 🎓
               </div>
 
               <!-- ชื่อจริงเด่นที่สุด -->
-              <h3 class="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-snug break-words" id="m-fullname"></h3>
+              <h3 class="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-snug wrap-long-text" id="m-fullname"></h3>
               
               <!-- ชื่อเล่นรองลงมา -->
               <p class="text-base sm:text-lg font-medium text-sky-300 mt-0.5" id="m-nickname"></p>
 
-              <!-- ป้ายชั้นปี + รหัสนักศึกษาพี่รหัส -->
+              <!-- ป้ายชั้นปี (ตัดรหัสพี่ออกแล้ว เหลือเฉพาะชั้นปีเพียวๆ) -->
               <div class="mt-3">
-                <span id="m-year-badge" class="inline-block px-3.5 py-1 rounded-full bg-indigo-500/30 border border-indigo-400/40 text-indigo-100 text-[11px] sm:text-xs font-semibold whitespace-nowrap"></span>
+                <span id="m-year-badge" class="no-underline-ios inline-block px-3.5 py-1 rounded-full bg-indigo-500/30 border border-indigo-400/40 text-indigo-100 text-xs font-semibold whitespace-nowrap"></span>
               </div>
             </div>
 
-            <!-- กล่องข้อความจากพี่ถึงน้อง -->
+            <!-- กล่องข้อความจากพี่ถึงน้อง (รองรับข้อความยาวมากโดยไม่ล้นกรอบ) -->
             <div id="m-message-box" class="bg-white/10 border border-white/15 rounded-2xl p-4 mb-5 text-center">
               <p class="text-[11px] font-semibold text-indigo-300 mb-1.5 tracking-wide">💌 ข้อความจากพี่ถึงน้อง</p>
-              <p class="text-xs sm:text-sm text-white/95 italic leading-relaxed whitespace-pre-line break-words">"<span id="m-message"></span>"</p>
+              <p class="text-xs sm:text-sm text-white/95 italic leading-relaxed whitespace-pre-line wrap-long-text">"<span id="m-message"></span>"</p>
             </div>
 
             <!-- ช่องทางการติดต่อพี่รหัส -->
@@ -208,8 +224,8 @@
 
             <!-- ลายน้ำด้านล่างการ์ด -->
             <div class="text-center pt-3 border-t border-white/10">
-              <p class="text-[10px] text-indigo-300/70">
-                สายรหัสของ <span id="card-student-name" class="font-semibold text-white/90"></span> • หลักสูตรคณิตศาสตร์ คณะวิทยาศาสตร์
+              <p class="text-[10px] text-indigo-300/70 leading-relaxed">
+                สายรหัสของ <span id="card-student-name" class="font-semibold text-white/90"></span> • <span class="whitespace-nowrap">หลักสูตรคณิตศาสตร์ คณะวิทยาศาสตร์</span>
               </p>
             </div>
           </div>
@@ -242,7 +258,7 @@
         <div id="hints-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4"></div>
       </div>
 
-      <!-- สมุดจดบันทึกเดาชื่อพี่รหัส (กรอบสีเหลืองอ่อน ตัวอักษรหัวข้อสีน้ำตาล ช่องพิมพ์สีขาวเดิม) -->
+      <!-- สมุดจดบันทึกเดาชื่อพี่รหัส -->
       <div class="rounded-3xl p-5 sm:p-6 shadow-sm bg-amber-50/90 backdrop-blur-md border border-amber-200/80">
         <label class="block text-sm font-bold text-amber-900 mb-1">📝 บันทึกช่วยจำ (พี่รหัสที่น่าสงสัย)</label>
         <p class="text-xs text-amber-800/70 mb-3">ข้อมูลนี้จะถูกบันทึกไว้ในมือถือ/เบราว์เซอร์ของคุณเท่านั้น</p>
@@ -250,9 +266,9 @@
           class="w-full p-3 rounded-xl border border-amber-200/80 bg-white text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
       </div>
 
-      <!-- NOTE จากพี่รหัส: ย้ายมาอยู่ด้านล่างบันทึกช่วยจำ แบบเรียบง่ายกลืนไปกับพื้นหลัง ไม่แย่งซีน -->
+      <!-- NOTE จากพี่รหัส -->
       <div id="pre-reveal-note-box" class="hidden px-2 pt-1 text-center">
-        <p class="text-xs text-indigo-900/75 leading-relaxed whitespace-pre-line break-words">
+        <p class="text-xs text-indigo-900/75 leading-relaxed whitespace-pre-line wrap-long-text">
           <span class="font-bold tracking-wide text-indigo-950/80">NOTE :</span> <span id="pre-reveal-note-text"></span>
         </p>
       </div>
@@ -274,7 +290,6 @@
     let countdownInterval = null;
     let toastTimeout = null;
 
-    // ดึงข้อมูลกำหนดการจากชีต Config มาแสดงที่หน้าแรก
     async function renderHomeSchedule() {
       const listEl = document.getElementById('home-schedule-list');
       if (!listEl) return;
@@ -391,7 +406,6 @@
     }
 
     function renderDashboard(data) {
-      // เปลี่ยนพื้นหลังเป็นธีมหน้าที่ 2
       document.body.classList.remove('bg-page-search');
       document.body.classList.add('bg-page-dashboard');
 
@@ -408,7 +422,6 @@
         ? "เฉลยพี่รหัสแล้ว 🎉"
         : `ปลดล็อกคำใบ้แล้ว ${unlockedCount}/4 รอบ`;
 
-      // แสดง NOTE ด้านล่างสุดแบบเรียบง่าย (ซ่อนอัตโนมัติถ้าไม่มีข้อมูล)
       const preNoteBox = document.getElementById('pre-reveal-note-box');
       const preNoteText = String(data.preNote || "").trim();
       if (preNoteText) {
@@ -433,7 +446,7 @@
               <span class="hint-title px-2.5 py-0.5 rounded-lg bg-indigo-100/90 text-indigo-700 text-xs font-bold"></span>
               <span class="text-xs text-emerald-600 font-medium">✓ ปลดล็อกแล้ว</span>
             </div>
-            <p class="hint-body text-slate-800 font-medium text-sm sm:text-base leading-relaxed mt-1 whitespace-pre-line"></p>
+            <p class="hint-body text-slate-800 font-medium text-sm sm:text-base leading-relaxed mt-1 whitespace-pre-line wrap-long-text"></p>
           `;
           card.querySelector('.hint-title').textContent = h.title;
           card.querySelector('.hint-body').textContent = h.text || "-";
@@ -470,17 +483,11 @@
         document.getElementById('m-fullname').textContent = fullName || formattedNick;
         document.getElementById('m-nickname').textContent = (fullName && formattedNick) ? `(${formattedNick})` : "";
 
+        // แสดงเฉพาะชั้นปีของพี่รหัส
         const yearText = String(data.mentor.year || "").trim();
-        const mentorIdText = String(data.mentor.mentorId || data.mentor.studentId || "").trim();
-        let yearBadgeFull = yearText;
-        if (yearText && mentorIdText) {
-          yearBadgeFull = `${yearText} : รหัส ${mentorIdText}`;
-        } else if (mentorIdText) {
-          yearBadgeFull = `รหัส ${mentorIdText}`;
-        }
         const yearBadgeEl = document.getElementById('m-year-badge');
-        if (yearBadgeFull) {
-          yearBadgeEl.textContent = yearBadgeFull;
+        if (yearText) {
+          yearBadgeEl.textContent = yearText;
           yearBadgeEl.classList.remove('hidden');
         } else {
           yearBadgeEl.classList.add('hidden');
@@ -617,7 +624,6 @@
       confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
     }
 
-    // ฟังก์ชันบันทึกรูปภาพ: แคปเต็มขนาดจริงของการ์ด ไม่ตัดขอบ ไม่เลื่อนซ้าย
     async function downloadMentorCard() {
       const captureEl = document.getElementById('mentor-card-capture');
       const btn = document.getElementById('btn-download-card');
@@ -626,26 +632,36 @@
       btn.disabled = true;
       btn.innerHTML = `<span>⏳ กำลังสร้างรูปภาพ...</span>`;
 
-      captureEl.classList.add('is-capturing');
+      const sandbox = document.createElement('div');
+      sandbox.style.position = 'fixed';
+      sandbox.style.left = '-9999px';
+      sandbox.style.top = '0';
+      sandbox.style.width = '420px';
+      sandbox.style.zIndex = '-1';
+
+      const cloneCard = captureEl.cloneNode(true);
+      cloneCard.classList.add('is-capturing');
+      cloneCard.style.width = '420px';
+      cloneCard.style.margin = '0';
+      cloneCard.style.boxShadow = 'none';
+      sandbox.appendChild(cloneCard);
+      document.body.appendChild(sandbox);
 
       try {
         await document.fonts.ready;
 
-        // ใช้ขนาดจริงของ Element บนหน้าจอ ไม่บังคับบีบความกว้าง เพื่อป้องกันรูปแหว่งหรือเลื่อนซ้าย
-        const rect = captureEl.getBoundingClientRect();
-        const blob = await htmlToImage.toBlob(captureEl, {
+        const rect = cloneCard.getBoundingClientRect();
+        const blob = await htmlToImage.toBlob(cloneCard, {
           pixelRatio: 3,
-          width: Math.round(rect.width),
+          width: 420,
           height: Math.round(rect.height),
           backgroundColor: '#0f172a',
           style: {
-            margin: '0',
-            transform: 'none',
             borderRadius: '24px'
           }
         });
 
-        captureEl.classList.remove('is-capturing');
+        document.body.removeChild(sandbox);
 
         if (!blob) throw new Error("Blob failed");
 
@@ -678,7 +694,7 @@
           btn.innerHTML = originalHtml;
         }, 2500);
       } catch (err) {
-        captureEl.classList.remove('is-capturing');
+        if (document.body.contains(sandbox)) document.body.removeChild(sandbox);
         if (err && err.name === 'AbortError') {
           btn.disabled = false;
           btn.innerHTML = originalHtml;
@@ -714,7 +730,6 @@
 
     function resetSearch() {
       if (countdownInterval) clearInterval(countdownInterval);
-      // คืนพื้นหลังกลับเป็นธีมหน้าแรก
       document.body.classList.remove('bg-page-dashboard');
       document.body.classList.add('bg-page-search');
 

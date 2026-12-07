@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <!-- ป้องกัน iPhone / Safari มองตัวเลขยาวๆ เป็นเบอร์โทรศัพท์แล้วขีดเส้นใต้ -->
   <meta name="format-detection" content="telephone=no, date=no, email=no, address=no" />
   <title>ระบบตามหาพี่รหัส</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -45,16 +44,6 @@
       backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.9);
       box-shadow: 0 20px 40px -15px rgba(37, 99, 235, 0.12), 0 4px 16px -2px rgba(79, 70, 229, 0.06);
-    }
-
-    /* ป้องกันเส้นใต้ลิงก์อัตโนมัติบน iOS */
-    a[x-apple-data-detectors], .no-underline-ios {
-      color: inherit !important;
-      text-decoration: none !important;
-      font-size: inherit !important;
-      font-family: inherit !important;
-      font-weight: inherit !important;
-      line-height: inherit !important;
     }
 
     /* ป้องกันข้อความยาวมากๆ ล้นกรอบ */
@@ -149,7 +138,7 @@
       <!-- ข้อมูลนักศึกษา -->
       <div class="glass-card rounded-3xl p-5 sm:p-6 shadow-md shadow-indigo-100/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
         <div class="min-w-0">
-          <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold mb-1.5 no-underline-ios">
+          <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-semibold mb-1.5">
             รหัสนักศึกษา : <span id="disp-id"></span>
           </span>
           <h2 class="text-lg sm:text-xl font-bold text-slate-900 leading-snug break-words">
@@ -204,13 +193,13 @@
               <!-- ชื่อเล่นรองลงมา -->
               <p class="text-base sm:text-lg font-medium text-sky-300 mt-0.5" id="m-nickname"></p>
 
-              <!-- ป้ายชั้นปี (ตัดรหัสพี่ออกแล้ว เหลือเฉพาะชั้นปีเพียวๆ) -->
+              <!-- ป้ายชั้นปี -->
               <div class="mt-3">
-                <span id="m-year-badge" class="no-underline-ios inline-block px-3.5 py-1 rounded-full bg-indigo-500/30 border border-indigo-400/40 text-indigo-100 text-xs font-semibold whitespace-nowrap"></span>
+                <span id="m-year-badge" class="inline-block px-3.5 py-1 rounded-full bg-indigo-500/30 border border-indigo-400/40 text-indigo-100 text-[11px] sm:text-xs font-semibold whitespace-nowrap"></span>
               </div>
             </div>
 
-            <!-- กล่องข้อความจากพี่ถึงน้อง (รองรับข้อความยาวมากโดยไม่ล้นกรอบ) -->
+            <!-- กล่องข้อความจากพี่ถึงน้อง -->
             <div id="m-message-box" class="bg-white/10 border border-white/15 rounded-2xl p-4 mb-5 text-center">
               <p class="text-[11px] font-semibold text-indigo-300 mb-1.5 tracking-wide">💌 ข้อความจากพี่ถึงน้อง</p>
               <p class="text-xs sm:text-sm text-white/95 italic leading-relaxed whitespace-pre-line wrap-long-text">"<span id="m-message"></span>"</p>
@@ -224,8 +213,8 @@
 
             <!-- ลายน้ำด้านล่างการ์ด -->
             <div class="text-center pt-3 border-t border-white/10">
-              <p class="text-[10px] text-indigo-300/70 leading-relaxed">
-                สายรหัสของ <span id="card-student-name" class="font-semibold text-white/90"></span> • <span class="whitespace-nowrap">หลักสูตรคณิตศาสตร์ คณะวิทยาศาสตร์</span>
+              <p class="text-[9px] sm:text-[10px] text-indigo-300/70 whitespace-nowrap">
+                สายรหัสของ <span id="card-student-name" class="font-semibold text-white/90"></span> • หลักสูตรคณิตศาสตร์ คณะวิทยาศาสตร์
               </p>
             </div>
           </div>
@@ -233,7 +222,7 @@
           <!-- ปุ่มบันทึกการ์ดลงเครื่อง -->
           <div class="text-center">
             <button id="btn-download-card" onclick="downloadMentorCard()" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-lg shadow-indigo-200 transition transform active:scale-[0.98] inline-flex items-center justify-center gap-2">
-              <span>📸 บันทึกการ์ดลงเครื่อง (แชร์ลง Story)</span>
+              <span>📸 บันทึกการ์ดลงเครื่อง</span>
             </button>
           </div>
 
@@ -483,7 +472,6 @@
         document.getElementById('m-fullname').textContent = fullName || formattedNick;
         document.getElementById('m-nickname').textContent = (fullName && formattedNick) ? `(${formattedNick})` : "";
 
-        // แสดงเฉพาะชั้นปีของพี่รหัส
         const yearText = String(data.mentor.year || "").trim();
         const yearBadgeEl = document.getElementById('m-year-badge');
         if (yearText) {
@@ -624,6 +612,7 @@
       confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
     }
 
+    // คืนสัดส่วนการ์ดตามขนาดจริงที่โปร่งสบายตา (ไม่บีบผอมอึดอัด)
     async function downloadMentorCard() {
       const captureEl = document.getElementById('mentor-card-capture');
       const btn = document.getElementById('btn-download-card');
@@ -632,36 +621,25 @@
       btn.disabled = true;
       btn.innerHTML = `<span>⏳ กำลังสร้างรูปภาพ...</span>`;
 
-      const sandbox = document.createElement('div');
-      sandbox.style.position = 'fixed';
-      sandbox.style.left = '-9999px';
-      sandbox.style.top = '0';
-      sandbox.style.width = '420px';
-      sandbox.style.zIndex = '-1';
-
-      const cloneCard = captureEl.cloneNode(true);
-      cloneCard.classList.add('is-capturing');
-      cloneCard.style.width = '420px';
-      cloneCard.style.margin = '0';
-      cloneCard.style.boxShadow = 'none';
-      sandbox.appendChild(cloneCard);
-      document.body.appendChild(sandbox);
+      captureEl.classList.add('is-capturing');
 
       try {
         await document.fonts.ready;
 
-        const rect = cloneCard.getBoundingClientRect();
-        const blob = await htmlToImage.toBlob(cloneCard, {
+        const rect = captureEl.getBoundingClientRect();
+        const blob = await htmlToImage.toBlob(captureEl, {
           pixelRatio: 3,
-          width: 420,
+          width: Math.round(rect.width),
           height: Math.round(rect.height),
           backgroundColor: '#0f172a',
           style: {
+            margin: '0',
+            transform: 'none',
             borderRadius: '24px'
           }
         });
 
-        document.body.removeChild(sandbox);
+        captureEl.classList.remove('is-capturing');
 
         if (!blob) throw new Error("Blob failed");
 
@@ -694,7 +672,7 @@
           btn.innerHTML = originalHtml;
         }, 2500);
       } catch (err) {
-        if (document.body.contains(sandbox)) document.body.removeChild(sandbox);
+        captureEl.classList.remove('is-capturing');
         if (err && err.name === 'AbortError') {
           btn.disabled = false;
           btn.innerHTML = originalHtml;

@@ -188,7 +188,7 @@
               </div>
 
               <!-- ชื่อจริงเด่นที่สุด -->
-              <h3 class="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-snug wrap-long-text" id="m-fullname"></h3>
+              <h3 class="text-xl sm:text-2xl font-bold text-white tracking-tight leading-snug whitespace-pre-line wrap-long-text" id="m-fullname"></h3>
               
               <!-- ชื่อเล่นรองลงมา -->
               <p class="text-base sm:text-lg font-medium text-sky-300 mt-0.5" id="m-nickname"></p>
@@ -491,62 +491,69 @@
         const contactsDiv = document.getElementById('m-contacts');
         contactsDiv.innerHTML = "";
         
-        const rawFb = String(data.mentor.facebook || "").trim();
-        const rawIg = String(data.mentor.instagram || "").trim();
-        const rawLine = String(data.mentor.line || "").trim();
-
         const contacts = [];
 
-        if (rawFb) {
-          const isFbUrl = rawFb.startsWith("http://") || rawFb.startsWith("https://") || rawFb.includes("facebook.com");
-          const fbUrl = isFbUrl ? (rawFb.startsWith("http") ? rawFb : `https://${rawFb}`) : null;
-          contacts.push({
-            label: "Facebook",
-            display: isFbUrl ? "เปิดโปรไฟล์ Facebook" : rawFb,
-            url: fbUrl,
-            copyVal: rawFb,
-            actionText: fbUrl ? "แตะเพื่อเปิดลิงก์ ↗" : "แตะเพื่อคัดลอก",
-            color: "bg-blue-500/20 text-blue-200 border-blue-400/30 hover:bg-blue-500/30"
-          });
-        }
+        const contactSources = (data.mentor.allContacts && data.mentor.allContacts.length > 0)
+          ? data.mentor.allContacts
+          : [{
+              owner: "",
+              facebook: String(data.mentor.facebook || "").trim(),
+              instagram: String(data.mentor.instagram || "").trim(),
+              line: String(data.mentor.line || "").trim()
+            }];
 
-        if (rawIg) {
-          let cleanIg = rawIg.split('?')[0].replace(/\s+/g, '');
-          cleanIg = cleanIg
-            .replace(/^https?:\/\/(www\.)?instagram\.com\//i, '')
-            .replace(/\/+$/, '')
-            .replace(/^@+/, '');
+        contactSources.forEach(src => {
+          const suffix = src.owner ? ` (${src.owner})` : "";
 
-          if (cleanIg) {
-            const igUrl = `https://www.instagram.com/${encodeURIComponent(cleanIg)}/`;
+          if (src.facebook) {
+            const isFbUrl = src.facebook.startsWith("http://") || src.facebook.startsWith("https://") || src.facebook.includes("facebook.com");
+            const fbUrl = isFbUrl ? (src.facebook.startsWith("http") ? src.facebook : `https://${src.facebook}`) : null;
             contacts.push({
-              label: "Instagram",
-              display: `@${cleanIg}`,
-              url: igUrl,
-              copyVal: cleanIg,
-              actionText: "แตะเพื่อเปิด IG ↗",
-              color: "bg-indigo-500/25 text-indigo-200 border-indigo-400/30 hover:bg-indigo-500/35"
+              label: `Facebook${suffix}`,
+              display: isFbUrl ? "เปิดโปรไฟล์ Facebook" : src.facebook,
+              url: fbUrl,
+              copyVal: src.facebook,
+              actionText: fbUrl ? "แตะเพื่อเปิดลิงก์ ↗" : "แตะเพื่อคัดลอก",
+              color: "bg-blue-500/20 text-blue-200 border-blue-400/30 hover:bg-blue-500/30"
             });
           }
-        }
 
-        if (rawLine) {
-          contacts.push({
-            label: "Line ID",
-            display: rawLine,
-            url: null,
-            copyVal: rawLine,
-            actionText: "แตะเพื่อคัดลอก 📋",
-            color: "bg-emerald-500/20 text-emerald-200 border-emerald-400/30 hover:bg-emerald-500/30"
-          });
-        }
+          if (src.instagram) {
+            let cleanIg = src.instagram.split('?')[0].replace(/\s+/g, '')
+              .replace(/^https?:\/\/(www\.)?instagram\.com\//i, '')
+              .replace(/\/+$/, '')
+              .replace(/^@+/, '');
+
+            if (cleanIg) {
+              contacts.push({
+                label: `Instagram${suffix}`,
+                display: `@${cleanIg}`,
+                url: `https://www.instagram.com/${encodeURIComponent(cleanIg)}/`,
+                copyVal: cleanIg,
+                actionText: "แตะเพื่อเปิด IG ↗",
+                color: "bg-indigo-500/25 text-indigo-200 border-indigo-400/30 hover:bg-indigo-500/35"
+              });
+            }
+          }
+
+          if (src.line) {
+            contacts.push({
+              label: `Line ID${suffix}`,
+              display: src.line,
+              url: null,
+              copyVal: src.line,
+              actionText: "แตะเพื่อคัดลอก 📋",
+              color: "bg-emerald-500/20 text-emerald-200 border-emerald-400/30 hover:bg-emerald-500/30"
+            });
+          }
+        });
 
         document.getElementById('m-contacts-wrapper').classList.toggle('hidden', contacts.length === 0);
 
         contactsDiv.className = "grid gap-2.5";
         if (contacts.length === 1) {
           contactsDiv.classList.add("grid-cols-1", "max-w-xs", "mx-auto", "w-full");
-        } else if (contacts.length === 2) {
+        } else if (contacts.length === 2 || contacts.length === 4) {
           contactsDiv.classList.add("grid-cols-1", "sm:grid-cols-2");
         } else {
           contactsDiv.classList.add("grid-cols-1", "sm:grid-cols-3");

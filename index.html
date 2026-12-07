@@ -5,21 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ระบบตามหาพี่รหัส</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- เปลี่ยนฟอนต์เป็น Anuphan (อนุบาล) สวย ทันสมัย อ่านง่ายบนมือถือ -->
   <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-  <!-- เปลี่ยนมาใช้ html-to-image แทน html2canvas เพื่อแก้ปัญหาตัวอักษรและอิโมจิตกบรรทัดตอนเซฟรูป 100% -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
   <style>
+    /* พื้นหลังหลัก: โทนน้ำเงิน-ม่วงอ่อน พร้อมแสงเหลืองนวลจางๆ ไล่จากด้านล่างและมุมล่างขวา */
     body { 
       font-family: 'Anuphan', sans-serif; 
-      background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 45%, #ede9fe 100%); 
+      background: 
+        radial-gradient(circle at 92% 94%, rgba(254, 240, 138, 0.55) 0%, rgba(254, 249, 195, 0.25) 28%, transparent 55%),
+        linear-gradient(180deg, rgba(238, 242, 255, 0) 65%, rgba(254, 249, 195, 0.45) 100%),
+        linear-gradient(135deg, #eef2ff 0%, #e0e7ff 50%, #ede9fe 100%);
       min-height: 100vh; 
     }
     .glass-card { 
       background: rgba(255, 255, 255, 0.90); 
       backdrop-filter: blur(12px); 
       border: 1px solid rgba(255, 255, 255, 0.7); 
+    }
+    /* กรอบบนหน้าแรก: พื้นหลังขาวโปร่งเดิม เพิ่มไล่สีเหลืองอ่อนละมุนที่มุมล่างซ้าย */
+    .search-card-glow {
+      background: 
+        radial-gradient(circle at 8% 95%, rgba(254, 240, 138, 0.42) 0%, rgba(254, 249, 195, 0.18) 35%, transparent 65%),
+        rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.75);
     }
     @keyframes fadeIn { 
       from { opacity: 0; transform: translateY(10px); } 
@@ -55,8 +65,8 @@
     <!-- 1. หน้าแรก -->
     <section id="view-search" class="w-full max-w-md space-y-5 animate-fade-in">
       
-      <!-- บล็อกที่ 1: ฟอร์มกรอกรหัสนักศึกษา -->
-      <div class="glass-card rounded-3xl p-6 sm:p-8 shadow-xl shadow-indigo-100/60 text-center">
+      <!-- บล็อกที่ 1: ฟอร์มกรอกรหัสนักศึกษา (เพิ่มไล่สีเหลืองอ่อนมุมล่างซ้าย) -->
+      <div class="search-card-glow rounded-3xl p-6 sm:p-8 shadow-xl shadow-indigo-100/60 text-center">
         <div class="w-16 h-16 bg-indigo-50 text-indigo-600 border border-indigo-100 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl shadow-inner">🕵️‍♂️</div>
         <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2">ใครกันนะ... คือพี่รหัสของคุณ?</h2>
         <p class="text-xs sm:text-sm text-slate-500 mb-6 leading-relaxed">กรอกรหัสนักศึกษาเพื่อตรวจสอบคำใบ้ประจำรอบ<br>แล้วเตรียมพบตัวจริงในวันเฉลย!</p>
@@ -64,7 +74,7 @@
         <form onsubmit="handleSearch(event)" class="space-y-4">
           <div>
             <input type="text" id="input-student-id" inputmode="numeric" placeholder="กรอกรหัสนักศึกษา เช่น 6910210001" required
-              class="w-full px-3 py-3.5 rounded-2xl border border-slate-200 bg-white text-center text-base sm:text-lg font-semibold text-slate-800 tracking-wide placeholder:text-xs sm:placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition shadow-sm" />
+              class="w-full px-3 py-3.5 rounded-2xl border border-slate-200 bg-white/95 text-center text-base sm:text-lg font-semibold text-slate-800 tracking-wide placeholder:text-xs sm:placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition shadow-sm" />
           </div>
           <button type="submit" id="btn-submit"
             class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 hover:from-blue-700 hover:to-violet-700 text-white font-semibold shadow-lg shadow-indigo-200 transition transform active:scale-[0.98] flex items-center justify-center gap-2">
@@ -130,10 +140,10 @@
             <div class="absolute -right-6 -bottom-8 text-white/[0.04] text-9xl font-serif select-none pointer-events-none">∫π</div>
             <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-sky-400 via-indigo-400 to-violet-400"></div>
 
-            <!-- แถวบนสุด: ป้าย Official Mentor อยู่บนขวา -->
-            <div class="flex items-center justify-between mb-4">
-              <span class="text-[11px] font-medium text-indigo-300 tracking-wide">Math Bonding Day 2026</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-indigo-200 text-[10px] font-semibold uppercase tracking-wider">
+            <!-- แถวบนสุด: ป้าย Official Mentor (ล็อกให้อยู่บรรทัดเดียว ไม่แตกคำบน Mac) -->
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="text-[11px] font-medium text-indigo-300 tracking-wide truncate">Math Bonding Day 2026</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-indigo-200 text-[10px] font-semibold uppercase tracking-wider whitespace-nowrap shrink-0">
                 Official Mentor
               </span>
             </div>
@@ -204,12 +214,12 @@
         <div id="hints-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4"></div>
       </div>
 
-      <!-- สมุดจดบันทึกเดาชื่อพี่รหัส (เก็บในเครื่องน้อง) -->
-      <div class="glass-card rounded-3xl p-5 sm:p-6 shadow-sm">
-        <label class="block text-sm font-bold text-slate-800 mb-1">📝 บันทึกช่วยจำ (พี่รหัสที่น่าสงสัย)</label>
-        <p class="text-xs text-slate-400 mb-3">ข้อมูลนี้จะถูกบันทึกไว้ในมือถือ/เบราว์เซอร์ของคุณเท่านั้น</p>
+      <!-- สมุดจดบันทึกเดาชื่อพี่รหัส (กรอบสีเหลืองอ่อน ตัวอักษรหัวข้อสีน้ำตาล ช่องพิมพ์สีขาวเดิม) -->
+      <div class="rounded-3xl p-5 sm:p-6 shadow-sm bg-amber-50/90 backdrop-blur-md border border-amber-200/80">
+        <label class="block text-sm font-bold text-amber-900 mb-1">📝 บันทึกช่วยจำ (พี่รหัสที่น่าสงสัย)</label>
+        <p class="text-xs text-amber-800/70 mb-3">ข้อมูลนี้จะถูกบันทึกไว้ในมือถือ/เบราว์เซอร์ของคุณเท่านั้น</p>
         <textarea id="student-note" rows="2" oninput="saveNote()" placeholder="พิมพ์ชื่อรุ่นพี่ที่สงสัย หรือวิเคราะห์คำใบ้ไว้ตรงนี้..."
-          class="w-full p-3 rounded-xl border border-slate-200 bg-white/90 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
+          class="w-full p-3 rounded-xl border border-amber-200/80 bg-white text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400"></textarea>
       </div>
 
     </section>
@@ -368,13 +378,13 @@
       data.hints.forEach(h => {
         const card = document.createElement('div');
         if (h.unlocked) {
-          card.className = "glass-card rounded-2xl p-5 border border-indigo-200/80 shadow-sm bg-white";
+          card.className = "rounded-2xl p-5 border border-indigo-200/80 border-l-4 border-l-indigo-500 shadow-sm bg-gradient-to-br from-white via-white to-indigo-50/50 relative overflow-hidden";
           card.innerHTML = `
-            <div class="flex justify-between items-center mb-2">
-              <span class="hint-title px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold"></span>
+            <div class="flex justify-between items-center mb-2.5 pb-2 border-b border-indigo-100/70">
+              <span class="hint-title px-2.5 py-0.5 rounded-lg bg-indigo-100/90 text-indigo-700 text-xs font-bold"></span>
               <span class="text-xs text-emerald-600 font-medium">✓ ปลดล็อกแล้ว</span>
             </div>
-            <p class="hint-body text-slate-800 font-medium text-sm sm:text-base leading-relaxed mt-2 whitespace-pre-line"></p>
+            <p class="hint-body text-slate-800 font-medium text-sm sm:text-base leading-relaxed mt-1 whitespace-pre-line"></p>
           `;
           card.querySelector('.hint-title').textContent = h.title;
           card.querySelector('.hint-body').textContent = h.text || "-";
@@ -404,7 +414,6 @@
         document.getElementById('reveal-cover').classList.remove('hidden');
         document.getElementById('mentor-card').classList.add('hidden');
 
-        // 1. ชื่อจริงเด่นกว่าชื่อเล่น
         const fullName = String(data.mentor.name || "").trim();
         const rawNick = String(data.mentor.nickname || "").trim();
         const formattedNick = rawNick ? (rawNick.startsWith("พี่") ? rawNick : `พี่${rawNick}`) : "";
@@ -412,7 +421,6 @@
         document.getElementById('m-fullname').textContent = fullName || formattedNick;
         document.getElementById('m-nickname').textContent = (fullName && formattedNick) ? `(${formattedNick})` : "";
 
-        // 2. ชั้นปี + รหัสนักศึกษาพี่รหัส
         const yearText = String(data.mentor.year || "").trim();
         const mentorIdText = String(data.mentor.mentorId || data.mentor.studentId || "").trim();
         let yearBadgeFull = yearText;
@@ -429,7 +437,6 @@
           yearBadgeEl.classList.add('hidden');
         }
 
-        // 3. ข้อความจากพี่ถึงน้อง
         if (data.mentor.message) {
           document.getElementById('m-message-box').classList.remove('hidden');
           document.getElementById('m-message').textContent = data.mentor.message;
@@ -437,7 +444,6 @@
           document.getElementById('m-message-box').classList.add('hidden');
         }
 
-        // 4. ช่องทางการติดต่อพี่รหัส
         const contactsDiv = document.getElementById('m-contacts');
         contactsDiv.innerHTML = "";
         
@@ -461,24 +467,24 @@
         }
 
         if (rawIg) {
-          let igUrl = "";
-          let igDisplay = rawIg;
-          if (rawIg.startsWith("http://") || rawIg.startsWith("https://") || rawIg.includes("instagram.com")) {
-            igUrl = rawIg.startsWith("http") ? rawIg : `https://${rawIg}`;
-            igDisplay = "เปิดโปรไฟล์ IG";
-          } else {
-            const cleanIg = rawIg.replace(/^@/, "");
-            igUrl = `https://instagram.com/${cleanIg}`;
-            igDisplay = `@${cleanIg}`;
+          // ทำความสะอาดชื่อ IG (ตัดช่องว่าง, พารามิเตอร์ขยะหลัง ?, โดเมน และ @ ออก) แล้วสร้างลิงก์มาตรฐานพร้อม / ปิดท้าย
+          let cleanIg = rawIg.split('?')[0].replace(/\s+/g, '');
+          cleanIg = cleanIg
+            .replace(/^https?:\/\/(www\.)?instagram\.com\//i, '')
+            .replace(/\/+$/, '')
+            .replace(/^@+/, '');
+
+          if (cleanIg) {
+            const igUrl = `https://www.instagram.com/${encodeURIComponent(cleanIg)}/`;
+            contacts.push({
+              label: "Instagram",
+              display: `@${cleanIg}`,
+              url: igUrl,
+              copyVal: cleanIg,
+              actionText: "แตะเพื่อเปิด IG ↗",
+              color: "bg-indigo-500/25 text-indigo-200 border-indigo-400/30 hover:bg-indigo-500/35"
+            });
           }
-          contacts.push({
-            label: "Instagram",
-            display: igDisplay,
-            url: igUrl,
-            copyVal: rawIg,
-            actionText: "แตะเพื่อเปิด IG ↗",
-            color: "bg-indigo-500/25 text-indigo-200 border-indigo-400/30 hover:bg-indigo-500/35"
-          });
         }
 
         if (rawLine) {
@@ -505,18 +511,24 @@
 
         contacts.forEach(c => {
           if (c.url) {
-            const linkBox = document.createElement('a');
-            linkBox.href = c.url;
-            linkBox.target = "_blank";
-            linkBox.rel = "noopener noreferrer";
-            linkBox.className = `block p-3 rounded-2xl border ${c.color} text-center transition`;
-            linkBox.innerHTML = `
-              <p class="text-[10px] font-bold uppercase opacity-75 tracking-wider">${c.label}</p>
-              <p class="contact-val text-xs sm:text-sm font-semibold text-white truncate mt-0.5"></p>
-              <p class="text-[10px] mt-1 opacity-75">${c.actionText}</p>
+            const wrapperBox = document.createElement('div');
+            wrapperBox.className = `p-3 rounded-2xl border ${c.color} text-center transition flex flex-col justify-between`;
+            wrapperBox.innerHTML = `
+              <a href="${c.url}" target="_blank" rel="noopener noreferrer" class="block hover:opacity-85 transition">
+                <p class="text-[10px] font-bold uppercase opacity-75 tracking-wider">${c.label}</p>
+                <p class="contact-val text-xs sm:text-sm font-semibold text-white truncate mt-0.5"></p>
+                <p class="text-[10px] mt-1 opacity-80">${c.actionText}</p>
+              </a>
+              <button type="button" class="btn-copy-sub mt-2 pt-1.5 border-t border-white/15 text-[10px] text-white/80 hover:text-white flex items-center justify-center gap-1 transition">
+                <span>📋 คัดลอกชื่อ</span>
+              </button>
             `;
-            linkBox.querySelector('.contact-val').textContent = c.display;
-            contactsDiv.appendChild(linkBox);
+            wrapperBox.querySelector('.contact-val').textContent = c.display;
+            wrapperBox.querySelector('.btn-copy-sub').addEventListener('click', (e) => {
+              e.stopPropagation();
+              copyText(c.copyVal, c.label);
+            });
+            contactsDiv.appendChild(wrapperBox);
           } else {
             const copyBox = document.createElement('div');
             copyBox.className = `cursor-pointer p-3 rounded-2xl border ${c.color} text-center transition`;
@@ -557,7 +569,7 @@
       confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
     }
 
-    // ฟังก์ชันบันทึกรูปภาพด้วย html-to-image (ตรงปก 100% ไม่ตกบรรทัด)
+    // ฟังก์ชันบันทึกรูปภาพ รองรับทั้ง iPad, iPhone, Android และ Mac/PC
     async function downloadMentorCard() {
       const captureEl = document.getElementById('mentor-card-capture');
       const btn = document.getElementById('btn-download-card');
@@ -567,29 +579,52 @@
       btn.innerHTML = `<span>⏳ กำลังสร้างรูปภาพ...</span>`;
 
       try {
-        // รอให้ฟอนต์ภาษาไทยโหลดเสร็จสมบูรณ์ก่อนสร้างรูป
         await document.fonts.ready;
 
-        const dataUrl = await htmlToImage.toPng(captureEl, {
-          pixelRatio: 3, // ความคมชัดระดับ Retina
+        const blob = await htmlToImage.toBlob(captureEl, {
+          pixelRatio: 3,
           backgroundColor: '#0f172a',
           style: {
             borderRadius: '24px'
           }
         });
 
-        const link = document.createElement('a');
-        link.download = `SaiRahat-MathBonding2026-${currentStudentId}.png`;
-        link.href = dataUrl;
-        link.click();
+        if (!blob) throw new Error("Blob failed");
 
-        showToast("บันทึกรูปการ์ดพี่รหัสลงเครื่องเรียบร้อยแล้ว! 🎉");
+        const fileName = `SaiRahat-MathBonding2026-${currentStudentId}.png`;
+        const file = new File([blob], fileName, { type: "image/png" });
+
+        const isIPadOrIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+        if (isIPadOrIOS && navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: 'การ์ดพี่รหัส Math Bonding Day 2026'
+          });
+          showToast("เลือก 'บันทึกรูปภาพ' เพื่อเก็บลงเครื่องได้เลย! 🎉");
+        } else {
+          const blobUrl = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.download = fileName;
+          link.href = blobUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+          showToast("บันทึกรูปการ์ดพี่รหัสลงเครื่องเรียบร้อยแล้ว! 🎉");
+        }
+
         btn.innerHTML = `<span>✅ บันทึกรูปภาพเรียบร้อย</span>`;
         setTimeout(() => {
           btn.disabled = false;
           btn.innerHTML = originalHtml;
         }, 2500);
       } catch (err) {
+        if (err && err.name === 'AbortError') {
+          btn.disabled = false;
+          btn.innerHTML = originalHtml;
+          return;
+        }
         showToast("ไม่สามารถบันทึกรูปอัตโนมัติได้ กรุณาแคปหน้าจอแทนนะครับ");
         btn.disabled = false;
         btn.innerHTML = originalHtml;
